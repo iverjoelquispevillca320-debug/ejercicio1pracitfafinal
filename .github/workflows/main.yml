@@ -1,0 +1,43 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate project files and compose config
+        run: |
+          test -f backend/crud-application/Dockerfile
+          test -f frontend/crud-application/Dockerfile
+          test -f docker-compose.yml
+          docker compose config -q
+
+  build:
+    needs: test
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: |
+          docker compose build
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy services with Docker Compose
+        run: |
+          docker compose down --remove-orphans || true
+          docker compose up -d
+          docker compose ps
