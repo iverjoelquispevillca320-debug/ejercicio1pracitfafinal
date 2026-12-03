@@ -41,3 +41,4 @@ jobs:
           docker compose down --remove-orphans || true
           docker compose up -d
           docker compose ps
+          
